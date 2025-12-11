@@ -1,0 +1,25 @@
+#cloud-config
+users:
+  - name: deployer
+    groups: sudo
+    shell: /bin/bash
+    sudo: ['ALL=(ALL) NOPASSWD:ALL']
+    ssh_authorized_keys:
+      - ssh-rsa YOUR_PUBLIC_KEY_HERE
+
+packages:
+  - nginx
+  - python3-pip
+  - python3-venv
+  - git
+  - mysql-client
+
+write_files:
+  - path: /etc/sysctl.d/enabled_ipv4_forwarding.conf
+    content: |
+      net.ipv4.ip_forward=1
+
+runcmd:
+  - sysctl -p
+  - systemctl enable nginx
+  - systemctl start nginx

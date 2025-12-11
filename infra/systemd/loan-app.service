@@ -1,0 +1,14 @@
+[Unit]
+Description=Gunicorn instance to serve loan-app
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/loan-app/backend
+Environment="PATH=/opt/loan-app/venv/bin"
+Environment="DATABASE_URL=mysql+pymysql://loanuser:loanpass@192.168.1.100/loan_db"
+ExecStart=/opt/loan-app/venv/bin/gunicorn --workers 3 --bind unix:loan-app.sock -m 007 wsgi:app
+
+[Install]
+WantedBy=multi-user.target

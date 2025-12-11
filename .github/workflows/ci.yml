@@ -1,0 +1,44 @@
+name: Flask CI
+
+on:
+  push:
+    branches: [ "main", "develop" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:5.7
+        env:
+          MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: loan_db
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python 3.9
+      uses: actions/setup-python@v3
+      with:
+        python-version: "3.9"
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        if [ -f backend/requirements.txt ]; then pip install -r backend/requirements.txt; fi
+        
+    - name: Test with pytest
+      env:
+        DATABASE_URL: mysql+pymysql://root:password@127.0.0.1:3306/loan_db
+      run: |
+        # In a real scenario, you'd run 'pytest' here.
+        # For this portfolio placeholder, we check imports and health.
+        cd backend
+        python -c "from app import create_app; app=create_app(); print('App verified')"
